@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/outfit';
+
+@theme {
+  --font-sans: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-orchid: #da70d6;        /* accent: highlights, icons */
+  --color-orchid-deep: #9b3f9a;   /* buttons, links (passes contrast on white) */
+  --color-orchid-dark: #7a2f7a;   /* hover */
+  --color-orchid-tint: #f8e8f7;   /* soft backgrounds */
+  --color-plum: #2b1b2e;          /* body text */
+  --color-logo-purple: #7569b2;
+}
+
+html { scroll-behavior: smooth; }
+body { @apply bg-white text-plum font-sans antialiased; }
+h1, h2, h3 { @apply tracking-tight; }
+:focus-visible { outline: 3px solid var(--color-orchid-deep); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; animation: none !important; } }
+
+.btn { @apply inline-flex items-center justify-center rounded-full bg-orchid-deep px-6 py-3 font-semibold text-white transition-colors hover:bg-orchid-dark; }
+.btn-ghost { @apply inline-flex items-center justify-center rounded-full border-2 border-orchid-deep px-6 py-3 font-semibold text-orchid-deep transition-colors hover:bg-orchid-tint; }
+.container-x { @apply mx-auto w-full max-w-6xl px-5; }
+.prose-lite p { @apply mb-5 leading-8; }
+.prose-lite h2 { @apply mb-3 mt-10 text-2xl font-semibold; }
+.prose-lite ul { @apply mb-5 list-disc space-y-2 pl-6; }
+.prose-lite a { @apply text-orchid-deep underline; }

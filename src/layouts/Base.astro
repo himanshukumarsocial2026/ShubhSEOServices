@@ -1,0 +1,108 @@
+---
+import '../styles/global.css';
+import { site, nav } from '../config/site';
+
+interface Props { title: string; description?: string; type?: 'website' | 'article'; schema?: object[]; noindex?: boolean }
+const { title, description = site.description, type = 'website', schema = [], noindex = false } = Astro.props;
+const pathname = Astro.url.pathname;
+const canonical = new URL(pathname, Astro.site).href;
+const fullTitle = pathname === '/' ? `${site.name} | ${site.tagline}` : `${title} | ${site.name}`;
+const ogImage = new URL('/og-image.png', Astro.site).href;
+const org = {
+  '@context': 'https://schema.org', '@type': 'ProfessionalService', name: site.name,
+  description: site.description, url: Astro.site?.href, image: ogImage,
+  address: { '@type': 'PostalAddress', addressCountry: 'IN' },
+};
+const crumbs = pathname.split('/').filter(Boolean);
+const breadcrumb = crumbs.length ? {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  itemListElement: [{ name: 'Home', item: Astro.site!.href }, ...crumbs.map((c, i) => ({
+    name: c.replace(/-/g, ' '), item: new URL('/' + crumbs.slice(0, i + 1).join('/') + '/', Astro.site).href,
+  }))].map((x, i) => ({ '@type': 'ListItem', position: i + 1, ...x })),
+} : null;
+const jsonld = [org, ...(breadcrumb ? [breadcrumb] : []), ...schema];
+const socials = Object.entries(site.social).filter(([, v]) => v);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonld.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+    {site.gaId && (<>
+      <script async src={`https://www.googletagmanager.com/gtag/js?id=${site.gaId}`}></script>
+      <script is:inline define:vars={{ id: site.gaId }}>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',id);</script>
+    </>)}
+  </head>
+  <body>
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-white focus:p-3">Skip to content</a>
+    <header class="sticky top-0 z-40 border-b border-orchid-tint bg-white/95 backdrop-blur">
+      <div class="container-x flex h-16 items-center justify-between">
+        <a href="/" class="flex items-center gap-3" aria-label={`${site.name} home`}>
+          <img src="/logo-mark.png" alt="" width="36" height="36" class="h-9 w-9" />
+          <span class="text-lg font-semibold">{site.name}</span>
+        </a>
+        <nav class="hidden items-center gap-7 md:flex" aria-label="Main">
+          {nav.map((n) => <a href={n.href} class:list={['font-medium hover:text-orchid-deep', pathname === n.href && 'text-orchid-deep']}>{n.label}</a>)}
+          <a href="/contact/" class="btn !py-2">Get a quote</a>
+        </nav>
+        <details class="relative md:hidden">
+          <summary class="cursor-pointer list-none rounded-full border border-orchid-deep px-4 py-2 font-medium text-orchid-deep">Menu</summary>
+          <div class="absolute right-0 mt-3 flex w-56 flex-col gap-1 rounded-2xl border border-orchid-tint bg-white p-3 shadow-lg">
+            {nav.map((n) => <a href={n.href} class="rounded-lg px-3 py-2 hover:bg-orchid-tint">{n.label}</a>)}
+            <a href="/contact/" class="btn mt-2">Get a quote</a>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main id="main"><slot /></main>
+
+    <footer class="mt-24 bg-plum text-white">
+      <div class="container-x grid gap-10 py-14 md:grid-cols-3">
+        <div>
+          <div class="flex items-center gap-3"><img src="/logo-mark.png" alt="" width="40" height="40" class="h-10 w-10 rounded bg-white p-1" /><span class="text-xl font-semibold">{site.name}</span></div>
+          <p class="mt-4 max-w-xs text-white/80">{site.description}</p>
+        </div>
+        <div>
+          <h2 class="text-lg font-semibold">Explore</h2>
+          <ul class="mt-4 space-y-2 text-white/80">
+            {nav.map((n) => <li><a href={n.href} class="hover:text-white">{n.label}</a></li>)}
+          </ul>
+        </div>
+        <div>
+          <h2 class="text-lg font-semibold">Contact</h2>
+          <ul class="mt-4 space-y-2 text-white/80">
+            <li><a href={`tel:${site.phone}`}>{site.phone}</a></li>
+            <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+            <li>{site.address}</li>
+            <li>{site.hours}</li>
+          </ul>
+          {socials.length > 0 && <ul class="mt-4 flex gap-4">{socials.map(([k, v]) => <li><a href={v} rel="noopener" class="capitalize underline">{k}</a></li>)}</ul>}
+        </div>
+      </div>
+      <p class="border-t border-white/15 py-5 text-center text-sm text-white/70">© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
+    </footer>
+
+    <div class="fixed bottom-5 right-5 z-40 flex flex-col gap-3">
+      <a href={`https://wa.me/${site.whatsapp}`} aria-label="Chat on WhatsApp" rel="noopener" class="grid h-12 w-12 place-items-center rounded-full bg-[#25D366] text-white shadow-lg">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg>
+      </a>
+      <a href={`tel:${site.phone}`} aria-label="Call us" class="grid h-12 w-12 place-items-center rounded-full bg-orchid-deep text-white shadow-lg">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+      </a>
+    </div>
+  </body>
+</html>

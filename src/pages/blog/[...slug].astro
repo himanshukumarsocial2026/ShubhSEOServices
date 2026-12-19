@@ -1,0 +1,23 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { site } from '../../config/site';
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+const { post } = Astro.props;
+const { Content } = await render(post);
+const article = {
+  '@context': 'https://schema.org', '@type': 'Article', headline: post.data.title, description: post.data.description,
+  datePublished: post.data.date.toISOString(), author: { '@type': 'Organization', name: site.name },
+};
+---
+<Base title={post.data.title} description={post.data.description} type="article" schema={[article]}>
+  <article class="container-x max-w-3xl py-16 prose-lite">
+    <time class="text-sm text-plum/70">{post.data.date.toLocaleDateString('en-IN', { dateStyle: 'long' })}</time>
+    <h1 class="mt-2 text-4xl font-bold">{post.data.title}</h1>
+    <div class="mt-8"><Content /></div>
+    <a href="/contact/" class="btn !no-underline !text-white">Get a free audit</a>
+  </article>
+</Base>

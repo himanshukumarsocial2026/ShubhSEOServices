@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://shubh-seo-services.netlify.app/sitemap-index.xml

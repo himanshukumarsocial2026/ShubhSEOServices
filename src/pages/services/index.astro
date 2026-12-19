@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import { services } from '../../data/services';
+---
+<Base title="SEO services" description="On-page, off-page, technical, local and ecommerce SEO services from Shubh SEO Services.">
+  <div class="container-x py-16">
+    <h1 class="text-4xl font-bold">Our SEO services</h1>
+    <p class="mt-4 max-w-2xl text-lg">Pick what you need today. We can add more as your business grows.</p>
+    <div class="mt-10 grid gap-6 md:grid-cols-2">
+      {services.map((s) => (
+        <a href={`/services/${s.slug}/`} class="rounded-2xl border border-orchid-tint p-7 transition-colors hover:border-orchid">
+          <h2 class="text-2xl font-semibold text-orchid-deep">{s.name}</h2>
+          <p class="mt-2">{s.summary}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>

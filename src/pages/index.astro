@@ -1,0 +1,100 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { services } from '../data/services';
+import { site } from '../config/site';
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime()).slice(0, 3);
+const steps = [
+  ['Audit', 'We check your site, competitors and keywords to find the quickest wins.'],
+  ['Plan', 'You get a clear roadmap with priorities, timelines and expected outcomes.'],
+  ['Optimise', 'We fix technical issues, improve pages and build quality links.'],
+  ['Report', 'Monthly reports show rankings, traffic and enquiries in plain language.'],
+];
+---
+<Base title="SEO company" description="Shubh SEO Services helps businesses rank on Google, appear in AI search and get more enquiries. Get a free SEO audit.">
+  <section class="relative overflow-hidden bg-gradient-to-b from-orchid-tint/70 to-white">
+    <div class="container-x grid items-center gap-12 py-16 md:grid-cols-2 md:py-24">
+      <div>
+        <h1 class="text-4xl font-bold leading-tight md:text-6xl">Show up when your customers search</h1>
+        <p class="mt-5 max-w-lg text-lg leading-8">We help businesses climb Google rankings, get cited in AI search, and turn that traffic into calls and enquiries.</p>
+        <div class="mt-8 flex flex-wrap gap-4">
+          <a href="/contact/" class="btn">Get a free SEO audit</a>
+          <a href="/services/" class="btn-ghost">See our services</a>
+        </div>
+      </div>
+      <!-- Search results mock: the thing SEO clients want to see -->
+      <div class="rounded-3xl border border-orchid-tint bg-white p-5 shadow-xl" aria-hidden="true">
+        <div class="rounded-full border border-orchid-tint px-5 py-3 text-plum/70">best seo company near me</div>
+        <div class="mt-5 space-y-4">
+          <div class="rounded-2xl border-2 border-orchid bg-orchid-tint/50 p-4">
+            <p class="text-sm text-plum/70">yourbusiness.com</p>
+            <p class="text-lg font-semibold text-orchid-deep">Your Business: trusted by local customers</p>
+            <p class="text-sm">Ranking at position 1, with calls and enquiries coming in every week.</p>
+          </div>
+          <div class="space-y-2 px-4 opacity-50"><div class="h-3 w-1/3 rounded bg-plum/20"></div><div class="h-4 w-3/4 rounded bg-plum/20"></div><div class="h-3 w-full rounded bg-plum/20"></div></div>
+          <div class="space-y-2 px-4 opacity-30"><div class="h-3 w-1/4 rounded bg-plum/20"></div><div class="h-4 w-2/3 rounded bg-plum/20"></div><div class="h-3 w-5/6 rounded bg-plum/20"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x mt-20">
+    <h2 class="text-3xl font-bold">What we do</h2>
+    <p class="mt-3 max-w-2xl">Five focused services. Choose one, or combine them into a full growth plan.</p>
+    <ul class="mt-10 grid gap-x-12 gap-y-6 md:grid-cols-2">
+      {services.map((s) => (
+        <li class="border-l-4 border-orchid pl-5">
+          <a href={`/services/${s.slug}/`} class="text-xl font-semibold hover:text-orchid-deep">{s.name}</a>
+          <p class="mt-1">{s.summary}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="mt-20 bg-orchid-tint/60 py-16">
+    <div class="container-x">
+      <h2 class="text-3xl font-bold">How we work</h2>
+      <ol class="mt-10 grid gap-8 md:grid-cols-4">
+        {steps.map(([t, d], i) => (
+          <li><span class="grid h-10 w-10 place-items-center rounded-full bg-orchid-deep font-bold text-white">{i + 1}</span><h3 class="mt-4 text-xl font-semibold">{t}</h3><p class="mt-2">{d}</p></li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="container-x mt-20 grid gap-10 md:grid-cols-3">
+    <div><h2 class="text-2xl font-bold">Honest, white-hat methods</h2><p class="mt-3">No shortcuts that risk a penalty. We build rankings that last.</p></div>
+    <div><h2 class="text-2xl font-bold">Reports you can read</h2><p class="mt-3">You see what changed, why it matters and what we do next.</p></div>
+    <div><h2 class="text-2xl font-bold">Built around your goals</h2><p class="mt-3">We aim at enquiries and sales, not just traffic numbers.</p></div>
+  </section>
+
+  <section class="container-x mt-20">
+    <h2 class="text-3xl font-bold">What clients say</h2>
+    <!-- Replace with real testimonials -->
+    <blockquote class="mt-8 max-w-2xl rounded-3xl bg-orchid-tint/60 p-8 text-lg">
+      “Add a real client testimonial here.”
+      <footer class="mt-3 text-base font-semibold">Client name, business</footer>
+    </blockquote>
+  </section>
+
+  <section class="container-x mt-20">
+    <div class="flex items-end justify-between"><h2 class="text-3xl font-bold">From the blog</h2><a href="/blog/" class="font-semibold text-orchid-deep underline">All articles</a></div>
+    <div class="mt-8 grid gap-6 md:grid-cols-3">
+      {posts.map((p) => (
+        <a href={`/blog/${p.id}/`} class="rounded-2xl border border-orchid-tint p-6 transition-colors hover:border-orchid">
+          <time class="text-sm text-plum/70">{p.data.date.toLocaleDateString('en-IN', { dateStyle: 'medium' })}</time>
+          <h3 class="mt-2 text-xl font-semibold">{p.data.title}</h3>
+          <p class="mt-2 text-sm">{p.data.description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="container-x mt-20">
+    <div class="rounded-[2rem] bg-orchid-deep p-10 text-center text-white md:p-14">
+      <h2 class="text-3xl font-bold">Find out where your website stands</h2>
+      <p class="mx-auto mt-3 max-w-xl text-white/90">Send us your website address and we will review it for free.</p>
+      <a href="/contact/" class="mt-7 inline-flex rounded-full bg-white px-7 py-3 font-semibold text-orchid-deep hover:bg-orchid-tint">Get my free audit</a>
+    </div>
+  </section>
+</Base>

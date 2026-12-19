@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+const posts = (await getCollection('blog')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+<Base title="SEO blog" description="Practical SEO tips and guides from Shubh SEO Services.">
+  <div class="container-x max-w-3xl py-16">
+    <h1 class="text-4xl font-bold">SEO blog</h1>
+    <ul class="mt-10 space-y-8">
+      {posts.map((p) => (
+        <li>
+          <time class="text-sm text-plum/70">{p.data.date.toLocaleDateString('en-IN', { dateStyle: 'long' })}</time>
+          <h2 class="text-2xl font-semibold"><a href={`/blog/${p.id}/`} class="hover:text-orchid-deep">{p.data.title}</a></h2>
+          <p class="mt-1">{p.data.description}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</Base>

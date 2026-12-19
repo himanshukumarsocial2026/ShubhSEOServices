@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../config/site';
+---
+<Base title="About us" description={`About ${site.name}: an SEO team focused on honest, measurable growth for businesses.`}>
+  <div class="container-x max-w-3xl py-16 prose-lite">
+    <h1 class="text-4xl font-bold">About {site.name}</h1>
+    <p class="mt-6 text-lg">We help businesses get found on Google and in AI search. Our work is simple: make your website easy to find, easy to trust and easy to contact.</p>
+    <h2>What we believe</h2>
+    <ul>
+      <li>Rankings should come from quality, not tricks.</li>
+      <li>Reports should be clear enough to act on.</li>
+      <li>Success means more enquiries, not just more visitors.</li>
+    </ul>
+    <h2>Our story</h2>
+    <p>[Add your founding story, years of experience, team size and the kinds of businesses you have helped.]</p>
+    <a href="/contact/" class="btn !no-underline !text-white">Talk to us</a>
+  </div>
+</Base>

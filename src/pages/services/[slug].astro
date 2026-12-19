@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import { services } from '../../data/services';
+export function getStaticPaths() { return services.map((s) => ({ params: { slug: s.slug }, props: { s } })); }
+const { s } = Astro.props;
+const faq = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: s.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+---
+<Base title={s.name} description={s.summary} schema={[faq]}>
+  <div class="container-x max-w-3xl py-16 prose-lite">
+    <h1 class="text-4xl font-bold">{s.name}</h1>
+    <p class="mt-6 text-lg">{s.intro}</p>
+    <h2>What is included</h2>
+    <ul>{s.points.map((p) => <li>{p}</li>)}</ul>
+    <h2>Common questions</h2>
+    {s.faqs.map((f) => (<><h3 class="font-semibold">{f.q}</h3><p>{f.a}</p></>))}
+    <a href="/contact/" class="btn !no-underline !text-white">Get a free audit</a>
+  </div>
+</Base>
